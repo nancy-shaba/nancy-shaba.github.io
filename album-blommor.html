@@ -149,7 +149,7 @@ header p.text{font-size:18px;color:var(--mjuk);max-width:34em;margin:0}
     const knapp = document.createElement('button');
     knapp.setAttribute('aria-label', 'Visa stort: ' + text);
     const img = document.createElement('img');
-    img.src = 'blommor/' + fil;
+    img.src = fil;
     img.alt = text;
     img.loading = 'lazy';   // laddar bilden först när man scrollar dit
     knapp.appendChild(img);
@@ -179,7 +179,7 @@ header p.text{font-size:18px;color:var(--mjuk);max-width:34em;margin:0}
 
   function visa(i) {
     nu = (i + bilder.length) % bilder.length;   // går runt från sista till första
-    storBild.src = 'blommor/' + bilder[nu][0];
+    storBild.src = bilder[nu][0];
     storBild.alt = bilder[nu][1];
     rakna.textContent = (nu + 1) + ' / ' + bilder.length;
     stor.classList.add('oppen');
