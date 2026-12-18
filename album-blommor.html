@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blommor – Nancy Shaba</title>
+<meta name="claude:search" content="Ett fotoalbum med egna blomfotografier: dahlior, rosor, pelargoner, petunior, tulpaner och tropiska blommor. Varje rad visar samma sorts blomma två gånger, utzoomad till vänster och som närbild till höger, följt av fler favoriter. Bilderna öppnas stort när man klickar, med pilar för att bläddra. Elegant vit och svart stil med serif-rubriker, som ett fotografs portfolio.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+/* Samma färger och typsnitt som på startsidan */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#111111);
+  --ink:light-dark(#141414,#f3efec);
+  --mjuk:light-dark(#6f6a66,#a8a19c);
+  --linje:light-dark(#e6e1dd,#2c2a28);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.7 Inter,system-ui,sans-serif;overflow-x:clip}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.liten{font-size:13px;color:var(--mjuk);margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== MENY: länk tillbaka till startsidan ===== -->
+<style>
+nav .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:26px;border-bottom:1px solid var(--linje)}
+nav .logo{font-family:"Cormorant Garamond",serif;font-size:24px;text-decoration:none}
+nav .tillbaka{font-size:14px;text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:2px}
+</style>
+<nav>
+  <div class="wrap">
+    <a class="logo" href="index.html">Nancy Shaba</a>
+    <a class="tillbaka" href="index.html#projekt">← Tillbaka till projekten</a>
+  </div>
+</nav>
+
+<!-- ===== RUBRIK ===== -->
+<style>
+header .wrap{padding-block:64px 40px}
+header h1{font-size:clamp(48px,7vw,84px);margin:12px 0 16px}
+header h1 em{font-style:italic}
+header p.text{font-size:18px;color:var(--mjuk);max-width:34em;margin:0}
+</style>
+<header>
+  <div class="wrap">
+    <p class="liten">Fotografi · Album</p>
+    <h1>Blom<em>mor</em></h1>
+    <p class="text">Små ögonblick av färg som jag har fångat med mobilkameran, i trädgårdar, på stan och i växthus. Klicka på en bild för att se den stort.</p>
+  </div>
+</header>
+
+<!-- ===== BILDERNA =====
+     För att lägga till en bild: lägg filen i mappen "blommor"
+     och skriv in filnamnet i listan "bilder" längst ner i koden. -->
+<style>
+/* Varje rad = en blomma. Vänster = utzoomad, höger = inzoomad. */
+.rubriker,.par{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rubriker{margin-bottom:12px}
+.rubriker h2,.fler h2{font-family:"Cormorant Garamond",serif;font-weight:400;font-style:italic;font-size:clamp(22px,3vw,30px);margin:0}
+.par{margin-bottom:16px}
+.fler{margin-top:72px;padding-bottom:96px}
+.fler h2{margin-bottom:12px}
+.rutnat{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.album button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.album img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;transition:opacity .3s}
+.album button:hover img{opacity:.85}
+.album button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+</style>
+<main class="wrap">
+  <div class="album">
+    <div id="paren"></div>
+    <div class="fler">
+      <h2>Fler favoriter</h2>
+      <div class="rutnat" id="fler"></div>
+    </div>
+  </div>
+</main>
+
+<!-- ===== STOR BILD (lightbox) – visas när man klickar ===== -->
+<style>
+.stor{position:fixed;inset:0;background:#0e0e0ef2;display:none;align-items:center;justify-content:center;z-index:10;padding:60px 16px}
+.stor.oppen{display:flex}
+.stor img{max-width:100%;max-height:100%;object-fit:contain}
+.stor button{position:absolute;background:none;border:0;color:#f3efec;font:300 30px/1 Inter,sans-serif;width:56px;height:56px;cursor:pointer}
+.stor button:hover{color:#fff}
+.stor button:focus-visible{outline:1px solid #fff}
+.stor .stang{top:10px;right:10px}
+.stor .forra{left:4px;top:50%;transform:translateY(-50%)}
+.stor .nasta{right:4px;top:50%;transform:translateY(-50%)}
+.stor .rakna{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#a8a19c;font-size:13px}
+</style>
+<div class="stor" id="stor" role="dialog" aria-label="Bild i stort format">
+  <img id="storBild" alt="">
+  <button class="stang" id="stang" aria-label="Stäng">×</button>
+  <button class="forra" id="forra" aria-label="Föregående bild">‹</button>
+  <button class="nasta" id="nasta" aria-label="Nästa bild">›</button>
+  <p class="rakna" id="rakna"></p>
+</div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+{
+  // 1. PAR: samma sorts blomma från två vinklar
+  //    [utzoomad bild, närbild, beskrivning]
+  const par = [
+    ['blomma-23.jpg','blomma-22.jpg','Vit dahlia'],
+    ['blomma-31.jpg','blomma-28.jpg','Röd och vit dahlia'],
+    ['blomma-03.jpg','blomma-02.jpg','Rosa dahlia'],
+    ['blomma-11.jpg','blomma-10.jpg','Rosa mandevilla'],
+    ['blomma-06.jpg','blomma-05.jpg','Ros'],
+    ['blomma-25.jpg','blomma-13.jpg','Ljusrosa småblommor med mörkt hjärta'],
+    ['blomma-08.jpg','blomma-20.jpg','Röd pelargon']
+  ];
+
+  // 2. FLER FAVORITER: blommor som bara har en bild
+  const fler = [
+    ['blomma-26.jpg','Orangeröd amaryllis vid en sten'],
+    ['blomma-27.jpg','Fallna kronblad på pelargonblad'],
+    ['blomma-12.jpg','Vita mandevilla'],
+    ['blomma-29.jpg','Gul solros bland murgröna'],
+    ['blomma-17.jpg','Lila blomma mot stenplattor'],
+    ['blomma-14.jpg','Ljusrosa tulpan i solen'],
+    ['blomma-16.jpg','Orangea blommor i ett växthus'],
+    ['blomma-19.jpg','Randiga pelargoner']
+  ];
+
+  // 3. Gör en gemensam lista (för att kunna bläddra i den stora bilden)
+  const bilder = [];
+  par.forEach(([ut, nara, namn]) => {
+    bilder.push([ut, namn + ', utzoomad']);
+    bilder.push([nara, namn + ', närbild']);
+  });
+  fler.forEach(b => bilder.push(b));
+
+  // 4. En hjälpfunktion som skapar en klickbar bild
+  function skapaBild(i) {
+    const [fil, text] = bilder[i];
+    const knapp = document.createElement('button');
+    knapp.setAttribute('aria-label', 'Visa stort: ' + text);
+    const img = document.createElement('img');
+    img.src = 'blommor/' + fil;
+    img.alt = text;
+    img.loading = 'lazy';   // laddar bilden först när man scrollar dit
+    knapp.appendChild(img);
+    knapp.addEventListener('click', () => visa(i));
+    return knapp;
+  }
+
+  // 5. Bygg raderna med par (två bilder per rad)
+  const paren = document.getElementById('paren');
+  par.forEach((_, p) => {
+    const rad = document.createElement('div');
+    rad.className = 'par';
+    rad.appendChild(skapaBild(p * 2));       // vänster: utzoomad
+    rad.appendChild(skapaBild(p * 2 + 1));   // höger: närbild
+    paren.appendChild(rad);
+  });
+
+  // 6. Bygg "Fler favoriter"
+  const flerRuta = document.getElementById('fler');
+  fler.forEach((_, f) => flerRuta.appendChild(skapaBild(par.length * 2 + f)));
+
+  // 7. Stora bilden: öppna, stäng och bläddra
+  const stor = document.getElementById('stor');
+  const storBild = document.getElementById('storBild');
+  const rakna = document.getElementById('rakna');
+  let nu = 0;
+
+  function visa(i) {
+    nu = (i + bilder.length) % bilder.length;   // går runt från sista till första
+    storBild.src = 'blommor/' + bilder[nu][0];
+    storBild.alt = bilder[nu][1];
+    rakna.textContent = (nu + 1) + ' / ' + bilder.length;
+    stor.classList.add('oppen');
+  }
+  function stang() { stor.classList.remove('oppen'); }
+
+  document.getElementById('stang').addEventListener('click', stang);
+  document.getElementById('forra').addEventListener('click', () => visa(nu - 1));
+  document.getElementById('nasta').addEventListener('click', () => visa(nu + 1));
+  stor.addEventListener('click', e => { if (e.target === stor) stang(); });  // klick utanför bilden stänger
+
+  // Tangentbordet: pilar bläddrar, Esc stänger
+  document.addEventListener('keydown', e => {
+    if (!stor.classList.contains('oppen')) return;
+    if (e.key === 'ArrowLeft') visa(nu - 1);
+    if (e.key === 'ArrowRight') visa(nu + 1);
+    if (e.key === 'Escape') stang();
+  });
+}
+</script>
+
+</body>
+</html>
